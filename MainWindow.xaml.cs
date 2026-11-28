@@ -59,32 +59,35 @@ namespace MonitorProduccion
         }
 
         private int LeerMinutosDesdeJson(string ruta)
+{
+    var info = new FileInfo(ruta);
+    if (!info.Exists || info.Length == 0)
+        return _ultimoMinutosAcumulados;
+
+    try
+    {
+        using var stream = new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var doc = JsonDocument.Parse(stream);
+
+        if (doc.RootElement.TryGetProperty("minutosAcumulados", out JsonElement prop) &&
+            prop.TryGetInt32(out int valor))
         {
-            if (!File.Exists(ruta))
-                return _ultimoMinutosAcumulados;
-
-            try
-            {
-                using var stream = new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                using var doc = JsonDocument.Parse(stream);
-
-                if (doc.RootElement.TryGetProperty("minutosAcumulados", out JsonElement prop) &&
-                    prop.TryGetInt32(out int valor))
-                {
-                    return Math.Max(0, valor);
-                }
-            }
-            catch (IOException)
-            {
-                // Archivo bloqueado momentáneamente mientras otro proceso escribe
-            }
-            catch (JsonException)
-            {
-                // JSON incompleto o en edición en ese instante
-            }
-
-            return _ultimoMinutosAcumulados;
+            return Math.Max(0, valor);
         }
+    }
+    catch (IOException)
+    {
+        // Archivo bloqueado momentáneamente mientras otro proceso escribe
+    }
+    catch (JsonException)
+    {
+        // JSON vacío, incompleto o mal formado en ese instante; conserva último valor
+    }
+
+    return _ultimoMinutosAcumulados;
+}
+
+
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
