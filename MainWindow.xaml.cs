@@ -9,16 +9,14 @@ namespace MonitorProduccion
 {
     public partial class MainWindow : Window
     {
-        private readonly string _jsonPath;
+        // Cambia esta ruta por la carpeta real donde se genera monitor_data.json
+        private readonly string _jsonPath = @"C:\Produccion\Datos\monitor_data.json";
         private readonly DispatcherTimer _timer;
         private int _ultimoMinutosAcumulados;
 
         public MainWindow()
         {
             InitializeComponent();
-
-            // Ruta del JSON: por defecto "produccion.json" junto al ejecutable
-            _jsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "produccion.json");
 
             _timer = new DispatcherTimer
             {
@@ -36,7 +34,6 @@ namespace MonitorProduccion
 
         private void PegarEnEsquinaInferiorDerecha()
         {
-            // WorkArea excluye la barra de tareas de Windows
             var workArea = SystemParameters.WorkArea;
             double margen = 12;
 
@@ -79,11 +76,11 @@ namespace MonitorProduccion
             }
             catch (IOException)
             {
-                // Archivo en uso momentáneamente por otro proceso; conserva último valor
+                // Archivo bloqueado momentáneamente mientras otro proceso escribe
             }
             catch (JsonException)
             {
-                // JSON incompleto durante escritura; conserva último valor
+                // JSON incompleto o en edición en ese instante
             }
 
             return _ultimoMinutosAcumulados;
