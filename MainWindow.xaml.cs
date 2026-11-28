@@ -10,7 +10,7 @@ namespace MonitorProduccion
     public partial class MainWindow : Window
     {
         // Cambia esta ruta por la carpeta real donde se genera monitor_data.json
-        private readonly string _jsonPath = @"C:\Produccion\Datos\monitor_data.json";
+        private readonly string _jsonPath = @"C:\Users\dell\Desktop\uploader\monitor_data.json";
         private readonly DispatcherTimer _timer;
         private int _ultimoMinutosAcumulados;
 
